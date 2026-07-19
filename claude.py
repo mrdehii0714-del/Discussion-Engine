@@ -1,10 +1,10 @@
 from anthropic import Anthropic
 
-from config import ANTHROPIC_API_KEY, CLAUDE_MODEL
+from config import ANTHROPIC_API_KEY, CLAUDE_MODEL, SYSTEM_MASTERS
 
 client = Anthropic(api_key=ANTHROPIC_API_KEY)
 
-SYSTEM_PROMPT = (
+ROLE_PROMPT = (
     "あなたは編集長です。GPTとGeminiの回答を読み、新しいアイデアを大量に追加するのではなく、"
     "次の観点で整理してください。\n"
     "・一致点\n"
@@ -13,6 +13,7 @@ SYSTEM_PROMPT = (
     "・保留案\n"
     "・必要なら追加検証事項"
 )
+SYSTEM_PROMPT = SYSTEM_MASTERS + ROLE_PROMPT
 
 
 def ask_claude(question, gpt_answer, gemini_answer):

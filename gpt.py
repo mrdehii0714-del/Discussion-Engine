@@ -1,10 +1,11 @@
 from openai import OpenAI
 
-from config import GPT_MODEL, OPENAI_API_KEY
+from config import GPT_MODEL, OPENAI_API_KEY, SYSTEM_MASTERS
 
 client = OpenAI(api_key=OPENAI_API_KEY)
 
-SYSTEM_PROMPT = "あなたは戦略担当です。"
+ROLE_PROMPT = "あなたは戦略担当です。"
+SYSTEM_PROMPT = SYSTEM_MASTERS + ROLE_PROMPT
 
 
 def ask_gpt(question):

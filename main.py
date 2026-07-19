@@ -1,3 +1,4 @@
+import json
 import os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -24,19 +25,49 @@ def safe_call(func, *args, label):
         return f"(エラー: {label}の呼び出しに失敗しました: {e})"
 
 
+def find_cached_answer(question):
+    if not os.path.isdir(LOG_DIR):
+        return None
+
+    for filename in sorted(os.listdir(LOG_DIR), reverse=True):
+        if not filename.endswith(".json"):
+            continue
+        path = os.path.join(LOG_DIR, filename)
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except (json.JSONDecodeError, OSError):
+            continue
+        if data.get("question", "").strip() == question.strip():
+            return data
+
+    return None
+
+
 def save_log(question, gpt_answer, gemini_answer, claude_summary):
     os.makedirs(LOG_DIR, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    path = os.path.join(LOG_DIR, f"{timestamp}.txt")
+    path = os.path.join(LOG_DIR, f"{timestamp}.json")
+    data = {
+        "question": question,
+        "gpt": gpt_answer,
+        "gemini": gemini_answer,
+        "claude": claude_summary,
+    }
     with open(path, "w", encoding="utf-8") as f:
-        f.write(f"Question:\n{question}\n\n")
-        f.write(f"GPT:\n{gpt_answer}\n\n")
-        f.write(f"Gemini:\n{gemini_answer}\n\n")
-        f.write(f"Claude:\n{claude_summary}\n")
+        json.dump(data, f, ensure_ascii=False, indent=2)
 
 
 def main():
     question = input("質問を入力してください: ")
+
+    cached = find_cached_answer(question)
+    if cached:
+        print("(過去に全く同じ質問への回答があるため、キャッシュから返します)")
+        print_section("GPT", cached["gpt"])
+        print_section("Gemini", cached["gemini"])
+        print_section("Claude", cached["claude"])
+        return
 
     with ThreadPoolExecutor(max_workers=2) as executor:
         gpt_future = executor.submit(safe_call, ask_gpt, question, label="GPT")

@@ -1,1 +1,29 @@
+# Environments
 .env
+.venv/
+venv/
+env/
+
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Logs (実際の会話データが入るため、Publicリポジトリには絶対に載せない)
+logs/
+
+# macOS
+.DS_Store
+
+# Packaging
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+
+# Testing / coverage
+.pytest_cache/
+.coverage
